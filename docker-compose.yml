@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    container_name: ejercicio_app
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ejercicio
+      DB_USER: ejercicio_user
+      DB_PASSWORD: ejercicio_pass
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./:/var/www/html
+
+  db:
+    image: mysql:8.0
+    container_name: ejercicio_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ejercicio
+      MYSQL_USER: ejercicio_user
+      MYSQL_PASSWORD: ejercicio_pass
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:

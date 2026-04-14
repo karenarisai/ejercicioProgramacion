@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COVE | Iniciar sesión</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="login-shell">
+    <section class="login-card">
+      <aside class="login-brand">
+        <div class="brand-icon">C</div>
+        <h1 class="brand-title">COVE</h1>
+        <p class="brand-copy">Sistema de Gestión de Productos y Categorías</p>
+
+        <ul class="brand-list" aria-hidden="true">
+          <li>
+            <span class="item-icon">◈</span>
+            <div>
+              <strong>Productos</strong>
+              <small>Gestión completa</small>
+            </div>
+          </li>
+          <li>
+            <span class="item-icon">⌗</span>
+            <div>
+              <strong>Categorías</strong>
+              <small>Organización eficiente</small>
+            </div>
+          </li>
+        </ul>
+      </aside>
+
+      <section class="login-form-wrap">
+        <h2>Bienvenido</h2>
+        <p class="muted-dark">Inicia sesión para continuar</p>
+
+        <form class="login-form" id="loginForm">
+          <label>
+            Usuario
+            <input type="text" name="username" autocomplete="username" placeholder="admin" required>
+          </label>
+          <label>
+            Contraseña
+            <input type="password" name="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+          </label>
+          <button class="btn-main" type="submit">Iniciar Sesión →</button>
+        </form>
+
+        <p id="loginStatus" class="status-dark" aria-live="polite"></p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const statusBox = document.getElementById('loginStatus');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      statusBox.textContent = 'Validando credenciales...';
+
+      try {
+        const response = await fetch('backend/auth.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+
+        const data = await response.json();
+        statusBox.textContent = data.message || 'Respuesta recibida';
+
+        if (data.success) {
+          window.location.href = 'dashboard.html';
+        }
+      } catch (error) {
+        statusBox.textContent = 'No se pudo conectar con el servidor.';
+      }
+    });
+  </script>
+</body>
+</html>

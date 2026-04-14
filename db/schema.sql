@@ -1,0 +1,31 @@
+CREATE DATABASE IF NOT EXISTS ejercicio CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE ejercicio;
+
+CREATE TABLE usuarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE categorias (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  descripcion VARCHAR(255) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE productos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  precio DECIMAL(10,2) NOT NULL DEFAULT 0,
+  categoria_id INT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_productos_categorias
+    FOREIGN KEY (categoria_id) REFERENCES categorias(id)
+    ON UPDATE CASCADE
+    ON DELETE SET NULL
+);
+
+INSERT INTO usuarios (username, password_hash) VALUES
+('admin', '$2b$12$30GWRQcd.08GT571W0Y/K.dFJAp7xocvwdpA7y6lmqOuE2XqHZ.Xu');

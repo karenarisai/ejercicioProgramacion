@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-nav">
+    <div class="brand-mini">COVE</div>
+    <nav class="main-tabs" aria-label="Navegación principal">
+      <button class="tab-btn active" data-view="dashboard">Dashboard</button>
+      <button class="tab-btn" data-view="categorias">Categorías</button>
+      <button class="tab-btn" data-view="productos">Productos</button>
+    </nav>
+    <div class="nav-actions">
+      <a class="logout-btn" href="index.html">⇥ Cerrar Sesión</a>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="section-head">
+      <h1 id="panelTitle">Dashboard</h1>
+    </section>
+
+    <section id="dashboardCards" class="dashboard-cards" aria-label="Indicadores del sistema">
+      <article class="stat-card stat-blue">
+        <div class="stat-top">
+          <p>Total Productos</p>
+          <span class="stat-icon">▣</span>
+        </div>
+        <h3 id="statProductos">0</h3>
+        <small id="statProductosDelta">+0 este mes</small>
+      </article>
+      <article class="stat-card stat-sky">
+        <div class="stat-top">
+          <p>Categorías</p>
+          <span class="stat-icon">⌗</span>
+        </div>
+        <h3 id="statCategorias">0</h3>
+        <small id="statCategoriasDelta">+0 este mes</small>
+      </article>
+      <article class="stat-card stat-gold">
+        <div class="stat-top">
+          <p>Valor Inventario</p>
+          <span class="stat-icon stat-icon-dark">$</span>
+        </div>
+        <h3 id="statInventario">$0.00</h3>
+        <small id="statInventarioDelta">+0% vs mes anterior</small>
+      </article>
+    </section>
+
+    <section id="quickActions" class="quick-actions" aria-label="Acciones rápidas">
+      <div class="panel-title">Acciones Rápidas</div>
+      <div class="quick-grid">
+        <button class="quick-card quick-card-blue" type="button" data-quick-action="producto">
+          <span class="quick-symbol">+</span>
+          <strong>Nuevo Producto</strong>
+          <p>Agregar un producto al inventario</p>
+        </button>
+        <button class="quick-card quick-card-gold" type="button" data-quick-action="categoria">
+          <span class="quick-symbol">+</span>
+          <strong>Nueva Categoría</strong>
+          <p>Crear una nueva categoría</p>
+        </button>
+      </div>
+    </section>
+
+    <section class="section-head section-head-secondary hidden" id="entityHeader">
+      <div></div>
+      <button class="btn-main action-primary" id="entityActionButton" type="button">+ Nueva Categoría</button>
+    </section>
+
+    <section class="inline-crud-panel hidden" id="crudModal" aria-hidden="true">
+      <div class="inline-crud-card" role="region" aria-labelledby="crudModalTitle">
+        <div class="inline-crud-head">
+          <div>
+            <h2 id="crudModalTitle">Crear registro</h2>
+          </div>
+        </div>
+
+        <form id="crudForm" class="crud-form row g-3 align-items-start" novalidate>
+          <input type="hidden" name="id" id="crudId">
+
+          <label class="field-descripcion col-12">
+            Nombre
+            <input type="text" name="nombre" id="crudNombre">
+            <span class="field-error" id="errorNombre"></span>
+          </label>
+
+          <label class="field-descripcion col-12" id="descripcionField">
+            Descripción
+            <textarea name="descripcion" id="crudDescripcion" rows="4"></textarea>
+            <span class="field-error" id="errorDescripcion"></span>
+          </label>
+
+          <label class="field-precio col-12 hidden" id="precioField" hidden>
+            Precio
+            <input type="number" name="precio" id="crudPrecio" min="1" step="1">
+            <span class="field-error" id="errorPrecio"></span>
+          </label>
+
+          <label class="field-categoria col-12 hidden" id="categoriaField" hidden>
+            Categoría
+            <select name="categoria_id" id="crudCategoria"></select>
+            <span class="field-error" id="errorCategoria"></span>
+          </label>
+
+          <p class="crud-status col-12" id="crudStatus" aria-live="polite"></p>
+
+          <div class="crud-actions col-12">
+            <button class="btn-main action-primary" type="submit" id="crudSubmit">Guardar</button>
+            <button class="btn-cancel" type="button" id="crudCancel">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="cards-grid hidden" id="cardsGrid" aria-live="polite"></section>
+  </main>
+
+  <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content confirm-modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title" id="confirmDeleteTitle">Confirmar eliminacion</h5>
+        </div>
+        <div class="modal-body pt-2">
+          <p id="confirmDeleteMessage" class="mb-0">¿Eliminar este registro?</p>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="confirmDeleteCancel">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteAccept">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="js/categorias.js"></script>
+  <script src="js/productos.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
